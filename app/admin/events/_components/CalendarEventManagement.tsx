@@ -26,6 +26,7 @@ import { useEventTableFilters } from "@/app/admin/events/_components/hooks/useEv
 import { useCalendarData } from "@/app/admin/events/_components/hooks/useCalendarData";
 import { formatDateTime, cn, toDateKey } from "@/app/_lib/utils";
 import type { EventWithLocationAndCategory } from "@/app/_lib/types";
+import { categoryNames } from "@/app/_lib/utils/categories";
 
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -283,7 +284,7 @@ const CalendarEventManagement: FC = () => {
               <b>Event:</b> {selectedEvent.title}
             </p>
             <p>
-              <b>Category:</b> {selectedEvent.category.name}
+              <b>Category:</b> {categoryNames(selectedEvent.categories)}
             </p>
             <p>
               <b>Date:</b>{" "}
@@ -359,9 +360,11 @@ function EventPopoverDetails({
       </div>
 
       <div className="flex flex-wrap gap-1.5">
-        <Badge variant="info" className="text-[10px]">
-          {event.category.name}
-        </Badge>
+        {event.categories.map((category) => (
+          <Badge key={category.id} variant="info" className="text-[10px]">
+            {category.name}
+          </Badge>
+        ))}
         <Badge
           variant={event.isActive ? "success" : "secondary"}
           className="text-[10px]"
@@ -426,9 +429,11 @@ function MobileEventItem({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium">{timeOnly}</span>
-          <Badge variant="info" className="text-[10px]">
-            {event.category.name}
-          </Badge>
+          {event.categories.map((category) => (
+            <Badge key={category.id} variant="info" className="text-[10px]">
+              {category.name}
+            </Badge>
+          ))}
           {!event.isActive && (
             <Badge className="text-[10px]" variant="secondary">
               Inactive

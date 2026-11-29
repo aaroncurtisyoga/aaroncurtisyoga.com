@@ -31,6 +31,13 @@ import {
   reconcileCalendarEvent,
 } from "@/app/_lib/google-calendar";
 
+// Categories come back sorted by name so every page lists them the same way.
+const CATEGORIES_BY_NAME = { orderBy: { name: "asc" } } as const;
+
+function uniqueIds(ids: string[] | undefined): string[] {
+  return Array.from(new Set((ids ?? []).filter(Boolean)));
+}
+
 export async function createEvent({
   event,
   path,
@@ -44,6 +51,11 @@ export async function createEvent({
     // Validate required fields
     if (!event.location || !event.location.placeId) {
       throw new Error("Location is required and must have a valid placeId");
+    }
+
+    const categoryIds = uniqueIds(event.categories);
+    if (categoryIds.length === 0) {
+      throw new Error("At least one category is required");
     }
 
     // Convert date strings to UTC ISO strings
@@ -91,8 +103,7 @@ export async function createEvent({
         externalRegistrationUrl: event.externalRegistrationUrl,
         isFree: event.isFree ?? (!event.price || Number(event.price) === 0),
         isHostedExternally: event.isHostedExternally ?? false,
-        // Use scalar field assignments instead of nested connects
-        categoryId: event.category,
+        categories: { connect: categoryIds.map((id) => ({ id })) },
         locationId: location.id,
       },
     });
@@ -241,7 +252,7 @@ export async function getAllEvents({
         take: limit,
         skip: skipAmount,
         include: {
-          category: true,
+          categories: CATEGORIES_BY_NAME,
           location: true,
         },
       }),
@@ -305,7 +316,7 @@ export async function getEventById(
             },
           },
         },
-        category: true,
+        categories: CATEGORIES_BY_NAME,
         location: true,
       },
     });
@@ -339,7 +350,7 @@ export async function getFeaturedEvents(limit = 2, from: Date = new Date()) {
       orderBy: { startDateTime: "asc" },
       take: limit,
       include: {
-        category: true,
+        categories: CATEGORIES_BY_NAME,
         location: true,
       },
     });
@@ -426,7 +437,7 @@ export async function getUpcomingEvents(
       // Clamped: every export in this "use server" module is reachable by POST
       // from any client, and the homepage only ever asks for 3.
       take: Math.min(Math.max(limit, 1), 12),
-      include: { category: true, location: true },
+      include: { categories: CATEGORIES_BY_NAME, location: true },
     }),
     prisma.event.count({ where }),
   ]);
@@ -454,7 +465,7 @@ export async function getHomepageFeaturedEvents(
     where: { isActive: true, isFeatured: true, endDateTime: { gte: from } },
     orderBy: { startDateTime: "asc" },
     take: Math.min(Math.max(limit, 1), 4),
-    include: { category: true, location: true },
+    include: { categories: CATEGORIES_BY_NAME, location: true },
   });
   return serialize(events);
 }
@@ -492,7 +503,7 @@ export async function getEventsByWeek(weekStartISO: string) {
       },
       orderBy: { startDateTime: "asc" },
       include: {
-        category: true,
+        categories: CATEGORIES_BY_NAME,
         location: true,
       },
     });
@@ -515,7 +526,7 @@ export async function updateEvent({
     await requireAdmin();
 
     const {
-      category,
+      categories,
       location,
       startDateTime,
       endDateTime,
@@ -538,7 +549,9 @@ export async function updateEvent({
       return { success: true, id: eventId };
     }
 
-    const categoryToConnect = category;
+    // An empty list would leave the event with no category at all, so it's
+    // treated the same as "not provided".
+    const categoryIds = uniqueIds(categories);
 
     // Convert datetime strings to ISO format
     let processedStartDateTime = startDateTime;
@@ -588,8 +601,8 @@ export async function updateEvent({
             ? { maxAttendees }
             : {}),
         isFree: event.isFree ?? (!event.price || Number(event.price) === 0),
-        ...(categoryToConnect
-          ? { category: { connect: { id: categoryToConnect } } }
+        ...(categoryIds.length > 0
+          ? { categories: { set: categoryIds.map((id) => ({ id })) } }
           : {}),
         ...(location &&
         location.placeId &&
@@ -679,7 +692,7 @@ export async function getEventsByMonth({
     }
 
     if (category) {
-      conditions.push({ category: { id: category } });
+      conditions.push({ categories: { some: { id: category } } });
     }
 
     if (typeof isActive === "boolean") {
@@ -690,7 +703,7 @@ export async function getEventsByMonth({
       where: { AND: conditions },
       orderBy: { startDateTime: "asc" },
       include: {
-        category: true,
+        categories: CATEGORIES_BY_NAME,
         location: true,
       },
     });

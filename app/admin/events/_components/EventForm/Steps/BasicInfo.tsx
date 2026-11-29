@@ -121,7 +121,7 @@ const BasicInfo: FC = () => {
             <span className="text-sm text-muted-foreground">
               This event was synced from an external source
               {defaultValues.sourceType && ` (${defaultValues.sourceType})`}.
-              You can still edit all fields including the category.
+              You can still edit all fields including the categories.
             </span>
           </div>
         )}

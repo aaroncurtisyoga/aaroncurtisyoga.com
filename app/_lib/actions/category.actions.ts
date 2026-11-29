@@ -28,6 +28,16 @@ export const createCategory = async ({
 export const deleteCategory = async (categoryId: string) => {
   try {
     await requireAdmin();
+    // The join rows cascade, so deleting a category that's still in use would
+    // quietly strip it from those events and could leave one with none.
+    const inUse = await prisma.event.count({
+      where: { categories: { some: { id: categoryId } } },
+    });
+    if (inUse > 0) {
+      throw new Error(
+        `This category is still on ${inUse} event${inUse === 1 ? "" : "s"}. Move them to another category first.`,
+      );
+    }
     const deletedCategory = await prisma.category.delete({
       where: {
         id: categoryId,
@@ -41,7 +51,9 @@ export const deleteCategory = async (categoryId: string) => {
 
 export const getAllCategories = async () => {
   try {
-    const categories = await prisma.category.findMany();
+    const categories = await prisma.category.findMany({
+      orderBy: { name: "asc" },
+    });
     return serialize(categories);
   } catch (error) {
     handleError(error);

@@ -179,12 +179,12 @@ scripts/                       # import-subscribers, version.sh, plus three asse
 
 9 models in `prisma/schema.prisma`.
 
-- **Event**: title, dates, price, isFree, isFeatured (one admin star: the homepage's featured section until `endDateTime` passes, and the newsletter's Special event block), isActive, category, location, maxAttendees, googleEventId. Two separate external flags: `isHostedExternally` (advertised but not sold here) and `isExternal` (came from a crawler), plus sourceType/sourceId
+- **Event**: title, dates, price, isFree, isFeatured (one admin star: the homepage's featured section until `endDateTime` passes, and the newsletter's Special event block), isActive, categories (many-to-many, so a sound bath can also be a meditation class), location, maxAttendees, googleEventId. Two separate external flags: `isHostedExternally` (advertised but not sold here) and `isExternal` (came from a crawler), plus sourceType/sourceId
 - **User**: clerkId (unique), email, firstName, lastName, photo
 - **Order**: stripeId, totalAmount, type (EVENT/PRIVATE_SESSION), buyer to User, event to Event
 - **EventUser**: join table (userId + eventId composite PK)
 - **Location**: name, formattedAddress, lat/lng, placeId (Google Places)
-- **Category**: name (unique)
+- **Category**: name (unique). Joined to Event through the implicit `_CategoryToEvent` table. `Event.categoryId` is a leftover from the single-category days that nothing reads or writes; drop it in a follow-up migration. `deleteCategory` refuses while any event still uses the category
 - **Newsletter**: subject, content (TipTap HTML), status, scheduledAt, `sentHtml` snapshot, delivery counters, resendBroadcastId
 - **NewsletterEmailEvent**: dedup ledger for Resend webhook events; one row per (newsletter, emailId, type, link)
 - **Book**: reserved for a future reading-list feature; not wired to anything yet

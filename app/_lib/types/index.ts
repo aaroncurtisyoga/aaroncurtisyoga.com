@@ -68,7 +68,7 @@ export type PlaceDetails = {
 
 export type EventWithLocationAndCategory = Event & {
   location: Location;
-  category: Category;
+  categories: Category[];
 };
 
 // Full event detail (adds attendees), as returned by getEventById.

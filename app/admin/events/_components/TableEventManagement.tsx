@@ -43,6 +43,7 @@ import { useEventTableFilters } from "@/app/admin/events/_components/hooks/useEv
 import { useEventTableData } from "@/app/admin/events/_components/hooks/useEventTableData";
 import { TableEventManagementColumns } from "@/app/_lib/constants";
 import { formatDateTime } from "@/app/_lib/utils";
+import { categoryNames } from "@/app/_lib/utils/categories";
 
 const TableEventManagement: FC = () => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -228,7 +229,13 @@ const TableEventManagement: FC = () => {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="info">{event.category.name}</Badge>
+                      <div className="flex flex-wrap gap-1.5">
+                        {event.categories.map((category) => (
+                          <Badge key={category.id} variant="info">
+                            {category.name}
+                          </Badge>
+                        ))}
+                      </div>
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-2">
@@ -407,7 +414,7 @@ const TableEventManagement: FC = () => {
               <b>Event:</b> {selectedEvent.title}
             </p>
             <p>
-              <b>Category:</b> {selectedEvent.category.name}
+              <b>Category:</b> {categoryNames(selectedEvent.categories)}
             </p>
             <p>
               <b>Date:</b>{" "}

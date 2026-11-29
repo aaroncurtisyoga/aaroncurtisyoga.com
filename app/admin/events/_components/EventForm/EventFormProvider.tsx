@@ -82,7 +82,8 @@ export type EventFormValues = {
   };
   startDateTime?: any;
   endDateTime?: any;
-  category?: string;
+  /** Category ids. */
+  categories?: string[];
   isHostedExternally?: boolean;
   description?: string;
   image?: string;
