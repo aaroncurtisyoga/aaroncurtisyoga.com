@@ -45,10 +45,6 @@ model Event {
   // An event can sit in several categories (a sound bath that is also a
   // meditation class). Implicit join table: _CategoryToEvent.
   categories             Category[]
-  // Legacy single-category column from before the join table. Nothing reads or
-  // writes it now. It stays for one release so the previous deployment keeps
-  // working while a new one builds; drop it in a follow-up migration.
-  categoryId             String?
   locationId             String
   location               Location  @relation(fields: [locationId], references: [id])
   order                  Order[]

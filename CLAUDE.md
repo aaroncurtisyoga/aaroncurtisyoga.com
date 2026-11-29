@@ -184,7 +184,7 @@ scripts/                       # import-subscribers, version.sh, plus three asse
 - **Order**: stripeId, totalAmount, type (EVENT/PRIVATE_SESSION), buyer to User, event to Event
 - **EventUser**: join table (userId + eventId composite PK)
 - **Location**: name, formattedAddress, lat/lng, placeId (Google Places)
-- **Category**: name (unique). Joined to Event through the implicit `_CategoryToEvent` table. `Event.categoryId` is a leftover from the single-category days that nothing reads or writes; drop it in a follow-up migration. `deleteCategory` refuses while any event still uses the category
+- **Category**: name (unique). Joined to Event through the implicit `_CategoryToEvent` table. `deleteCategory` refuses while any event still uses the category
 - **Newsletter**: subject, content (TipTap HTML), status, scheduledAt, `sentHtml` snapshot, delivery counters, resendBroadcastId
 - **NewsletterEmailEvent**: dedup ledger for Resend webhook events; one row per (newsletter, emailId, type, link)
 - **Book**: reserved for a future reading-list feature; not wired to anything yet
