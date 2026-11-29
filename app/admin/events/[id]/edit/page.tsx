@@ -75,7 +75,7 @@ export default function EditEventPage() {
           isHostedExternally: event.isHostedExternally,
           externalRegistrationUrl: event.externalRegistrationUrl ?? undefined,
           maxAttendees: event.maxAttendees ?? undefined,
-          category: event.category?.id ?? undefined,
+          categories: event.categories.map((category) => category.id),
           location: event.location
             ? {
                 formattedAddress: event.location.formattedAddress ?? undefined,

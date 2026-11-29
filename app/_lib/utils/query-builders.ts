@@ -12,7 +12,7 @@ export function buildEventSearchConditions(
   }
 
   if (category) {
-    conditions.push({ category: { name: { equals: category } } });
+    conditions.push({ categories: { some: { name: { equals: category } } } });
   }
 
   if (typeof isActive === "boolean") {

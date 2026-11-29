@@ -4,7 +4,8 @@ export interface CreateEventData {
   endDateTime: string;
   price?: string;
   isFree?: boolean;
-  category: string;
+  /** Category ids. At least one. */
+  categories: string[];
   location: {
     name: string;
     formattedAddress: string;
@@ -26,7 +27,8 @@ export interface UpdateEventData {
   endDateTime?: string;
   price?: string;
   isFree?: boolean;
-  category?: string;
+  /** Category ids. When given, replaces the event's whole set. */
+  categories?: string[];
   location?: {
     name?: string;
     formattedAddress?: string;

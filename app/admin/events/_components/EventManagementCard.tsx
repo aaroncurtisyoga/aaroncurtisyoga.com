@@ -48,9 +48,13 @@ const EventManagementCard: FC<EventManagementCardProps> = ({
               </SimpleTooltip>
             )}
           </div>
-          <Badge variant="info" className="flex-shrink-0">
-            {event.category.name}
-          </Badge>
+          <div className="flex flex-shrink-0 flex-wrap justify-end gap-1.5">
+            {event.categories.map((category) => (
+              <Badge key={category.id} variant="info">
+                {category.name}
+              </Badge>
+            ))}
+          </div>
         </div>
 
         {/* Date & Time */}

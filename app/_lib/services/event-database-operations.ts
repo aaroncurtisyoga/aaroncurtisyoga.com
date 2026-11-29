@@ -126,8 +126,11 @@ export class EventDatabaseOperations {
     // Step 2: Create all events in database (parallel)
     const createResults = await Promise.allSettled(
       nonDuplicateEvents.map(async ({ eventData }) => {
+        // The category is only set here, on create. Updates leave it alone
+        // so a class re-tagged in admin keeps its categories.
+        const { categoryId, ...fields } = eventData;
         const newEvent = await prisma.event.create({
-          data: eventData,
+          data: { ...fields, categories: { connect: { id: categoryId } } },
           include: { location: true },
         });
         return { eventData, newEvent };

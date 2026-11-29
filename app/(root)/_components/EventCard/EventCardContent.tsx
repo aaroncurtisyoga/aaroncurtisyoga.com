@@ -6,6 +6,7 @@ import { Clock } from "lucide-react";
 import { track } from "@vercel/analytics";
 import { EventWithLocationAndCategory } from "@/app/_lib/types";
 import { formatDateTime } from "@/app/_lib/utils";
+import { categoryNames } from "@/app/_lib/utils/categories";
 
 interface EventCardContentProps {
   event: EventWithLocationAndCategory;
@@ -14,7 +15,8 @@ interface EventCardContentProps {
 
 const EventCardContent: FC<EventCardContentProps> = ({ event, dayLabel }) => {
   const dateTime = formatDateTime(event.startDateTime);
-  const { id, title, category, isFree } = event;
+  const { id, title, isFree } = event;
+  const categoryLabel = categoryNames(event.categories);
 
   const signUpHref = event.isHostedExternally
     ? event.externalRegistrationUrl || event.externalUrl || `/events/${id}`
@@ -25,7 +27,7 @@ const EventCardContent: FC<EventCardContentProps> = ({ event, dayLabel }) => {
       action: "signup_click",
       event_id: event.id,
       event_title: event.title,
-      category: event.category.name,
+      category: categoryLabel,
       is_free: event.isFree,
       is_external: event.isHostedExternally,
       source,
@@ -80,7 +82,7 @@ const EventCardContent: FC<EventCardContentProps> = ({ event, dayLabel }) => {
 
               <span className="text-muted-foreground">•</span>
 
-              <span className="text-muted-foreground">{category.name}</span>
+              <span className="text-muted-foreground">{categoryLabel}</span>
 
               {isFree && (
                 <span className="inline-flex items-center px-2 py-0.5 bg-green-100 text-green-800 rounded-full text-xs font-semibold">

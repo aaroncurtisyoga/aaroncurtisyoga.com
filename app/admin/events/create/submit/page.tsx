@@ -21,33 +21,27 @@ const SubmitStep: FC = () => {
   const router = useRouter();
   const { getValues, reset } = useFormContext<EventFormValues>();
   const { clearFormData } = useEventFormContext();
-  const [categoryName, setCategoryName] = useState<string>("Loading...");
+  // Preview only: the names behind the category ids picked in step one.
+  const [pickedCategories, setPickedCategories] = useState<
+    { id: string; name: string }[]
+  >([]);
   const [submitError, setSubmitError] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    const fetchCategoryName = async () => {
-      const formValues = getValues();
-      if (formValues.category) {
-        try {
-          const categories = await getAllCategories();
-          const category = categories?.find(
-            (cat: any) => cat.id === formValues.category,
-          );
-          if (category) {
-            setCategoryName(category.name);
-          } else {
-            setCategoryName("Unknown Category");
-          }
-        } catch (error) {
-          console.error("Failed to fetch category:", error);
-          setCategoryName("Error loading category");
-        }
-      } else {
-        setCategoryName("No category selected");
+    const fetchPickedCategories = async () => {
+      const ids = getValues().categories ?? [];
+      if (ids.length === 0) return;
+      try {
+        const categories = await getAllCategories();
+        setPickedCategories(
+          (categories ?? []).filter((category) => ids.includes(category.id)),
+        );
+      } catch (error) {
+        console.error("Failed to fetch categories:", error);
       }
     };
-    fetchCategoryName();
+    fetchPickedCategories();
   }, [getValues]);
 
   async function createNewEvent() {
@@ -69,8 +63,8 @@ const SubmitStep: FC = () => {
         return;
       }
 
-      if (!formValues.category) {
-        setSubmitError("Please select a category");
+      if (!formValues.categories?.length) {
+        setSubmitError("Please select at least one category");
         setIsSubmitting(false);
         return;
       }
@@ -92,7 +86,7 @@ const SubmitStep: FC = () => {
             : formValues.endDateTime,
         price: formValues.price || "0",
         isFree: formValues.isFree ?? false,
-        category: formValues.category,
+        categories: formValues.categories,
         location: {
           name: formValues.location.name ?? "",
           formattedAddress: formValues.location.formattedAddress ?? "",
@@ -171,7 +165,7 @@ const SubmitStep: FC = () => {
     maxAttendees: formValues.maxAttendees || null,
     isActive: true,
     createdAt: new Date(),
-    categoryId: formValues.category || "",
+    categoryId: null,
     locationId: "",
     isExternal: false,
     sourceType: null,
@@ -180,10 +174,7 @@ const SubmitStep: FC = () => {
     lastSynced: null,
     googleEventId: null,
     googleEventLink: null,
-    category: {
-      id: formValues.category || "",
-      name: categoryName,
-    },
+    categories: pickedCategories,
     location: {
       id: "preview-location",
       name:

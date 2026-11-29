@@ -17,9 +17,10 @@ import Subheading from "@/app/(home)/events/[id]/_components/Subheadline";
 import { getEventByIdCached as getEventById } from "@/app/_lib/actions/event.queries";
 import type { AttendeeUser } from "@/app/_lib/types";
 import { handleError } from "@/app/_lib/utils";
+import { categoryNames } from "@/app/_lib/utils/categories";
 
 type Event = PrismaEvent & {
-  category: Category;
+  categories: Category[];
   attendees: (EventUser & { user: AttendeeUser })[];
   location: PrismaLocation;
 };
@@ -45,7 +46,7 @@ const EventPage: FC<EventPageProps> = async ({ params }) => {
   return (
     <article className="px-gutter pb-section">
       <Subheading
-        category={event.category.name}
+        category={categoryNames(event.categories)}
         id={event.id}
         startDateTime={event.startDateTime}
         event={event}
