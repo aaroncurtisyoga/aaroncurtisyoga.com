@@ -165,7 +165,6 @@ const SubmitStep: FC = () => {
     maxAttendees: formValues.maxAttendees || null,
     isActive: true,
     createdAt: new Date(),
-    categoryId: null,
     locationId: "",
     isExternal: false,
     sourceType: null,
