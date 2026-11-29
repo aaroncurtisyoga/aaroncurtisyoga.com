@@ -11,6 +11,13 @@ interface DCBPClass {
   type: string;
 }
 
+// The month label in ZoomShift's calendar toolbar. ZoomShift moved to the
+// newer Stimulus attribute format in mid 2026 (data-<controller>-target="name"
+// instead of data-target="<controller>.name"), which silently broke every
+// crawl. Match both so a rollback on their side doesn't break it again.
+const PICKER_TEXT_SELECTOR =
+  '[data-layouts--date-range-picker-target="pickerText"], [data-target="layouts--date-range-picker.pickerText"]';
+
 export class DCBPCrawler {
   private loginUrl = "https://app.zoomshift.com/";
   private email = process.env.ZOOMSHIFT_EMAIL;
@@ -196,9 +203,7 @@ export class DCBPCrawler {
       ];
 
       // Check current month shown in calendar
-      const currentMonthText = await page.textContent(
-        '[data-target="layouts--date-range-picker.pickerText"]',
-      );
+      const currentMonthText = await page.textContent(PICKER_TEXT_SELECTOR);
       console.log(`Current month shown: ${currentMonthText}`);
 
       // Navigate to current month if needed
@@ -215,9 +220,7 @@ export class DCBPCrawler {
 
         // Try to navigate to current month (max 12 attempts)
         for (let attempts = 0; attempts < 12; attempts++) {
-          const monthText = await page.textContent(
-            '[data-target="layouts--date-range-picker.pickerText"]',
-          );
+          const monthText = await page.textContent(PICKER_TEXT_SELECTOR);
           console.log(`Currently viewing: ${monthText}`);
 
           if (
@@ -272,9 +275,7 @@ export class DCBPCrawler {
 
       for (let monthIndex = 0; monthIndex < monthsToCheck; monthIndex++) {
         // Get current month text
-        const monthText = await page.textContent(
-          '[data-target="layouts--date-range-picker.pickerText"]',
-        );
+        const monthText = await page.textContent(PICKER_TEXT_SELECTOR);
 
         console.log(`\n📅 Extracting classes from ${monthText}...`);
         const monthResult = await this.extractClassesFromCurrentView(page);
@@ -306,22 +307,18 @@ export class DCBPCrawler {
 
           // Wait for month to change
           await page.waitForFunction(
-            (oldText: string) => {
-              const element = document.querySelector(
-                '[data-target="layouts--date-range-picker.pickerText"]',
-              );
+            ([selector, oldText]) => {
+              const element = document.querySelector(selector);
               return element && element.textContent !== oldText;
             },
-            currentMonthTextBeforeNav,
+            [PICKER_TEXT_SELECTOR, currentMonthTextBeforeNav ?? ""] as const,
             { timeout: 5000 },
           );
 
           // Wait for calendar to re-render
           await page.waitForTimeout(2000);
 
-          const newMonthText = await page.textContent(
-            '[data-target="layouts--date-range-picker.pickerText"]',
-          );
+          const newMonthText = await page.textContent(PICKER_TEXT_SELECTOR);
           console.log(`Now showing: ${newMonthText}`);
         }
       }
@@ -341,7 +338,7 @@ export class DCBPCrawler {
 
   private async extractClassesFromCurrentView(page: any) {
     // Extract the schedule data from current calendar view
-    const extractionResult = await page.evaluate(() => {
+    const extractionResult = await page.evaluate((pickerSelector: string) => {
       const results: any[] = [];
       const debugInfo = {
         scheduleItems: 0,
@@ -359,9 +356,7 @@ export class DCBPCrawler {
       let calendarMonth = new Date().getMonth();
       let calendarYear = currentYear;
 
-      const datePickerElement = document.querySelector(
-        '[data-target="layouts--date-range-picker.pickerText"]',
-      );
+      const datePickerElement = document.querySelector(pickerSelector);
       const datePickerText = datePickerElement?.textContent || "";
       console.log("Date picker shows:", datePickerText);
 
@@ -652,7 +647,7 @@ export class DCBPCrawler {
 
       debugInfo.totalResults = results.length;
       return { results, debugInfo };
-    });
+    }, PICKER_TEXT_SELECTOR);
 
     console.log(
       `Found ${extractionResult.results.length} scheduled classes in current view`,
