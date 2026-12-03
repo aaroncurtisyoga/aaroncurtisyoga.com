@@ -23,12 +23,16 @@ export default function HomeNewsletterForm() {
           placeholder="Email address"
           disabled={isSubmitting}
           aria-invalid={errors.email ? true : undefined}
-          className="min-w-0 flex-[1_1_200px] rounded-full bg-sand px-[22px] py-4 text-base leading-[normal] text-ink placeholder:text-ink-label focus:outline-none focus-visible:ring-2 focus-visible:ring-moss disabled:opacity-60"
+          className="min-w-0 flex-[999_1_200px] rounded-full bg-sand px-[22px] py-4 text-base leading-[normal] text-ink placeholder:text-ink-label focus:outline-none focus-visible:ring-2 focus-visible:ring-moss disabled:opacity-60"
         />
+        {/* The button may grow, but the input's grow factor is 999 times
+            larger. Side by side the input takes the spare room and the button
+            stays its natural size; once the row wraps on a phone the button
+            is alone on its line and fills it. */}
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-full bg-ink px-[26px] py-4 font-medium text-sand transition-opacity hover:opacity-70 disabled:opacity-60"
+          className="flex-[1_0_auto] rounded-full bg-ink px-[26px] py-4 font-medium text-sand transition-opacity hover:opacity-70 disabled:opacity-60"
         >
           {isSubmitting ? "Signing up…" : "Sign up"}
         </button>
