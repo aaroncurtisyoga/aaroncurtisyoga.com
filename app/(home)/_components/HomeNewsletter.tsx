@@ -25,7 +25,7 @@ export default function HomeNewsletter({
           <Link
             href="/newsletter"
             data-testid="newsletter-archive-link"
-            className="mt-4 inline-block font-medium text-moss underline underline-offset-4 transition-opacity hover:opacity-70"
+            className="-mb-3 mt-1 inline-block py-3 font-medium text-moss underline underline-offset-4 transition-opacity hover:opacity-70"
           >
             Read past issues
           </Link>

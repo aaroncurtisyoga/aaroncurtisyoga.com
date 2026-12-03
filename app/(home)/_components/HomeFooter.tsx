@@ -20,7 +20,7 @@ export default function HomeFooter() {
             rel="noopener noreferrer"
             data-testid={link.testId}
             aria-label={link.ariaLabel}
-            className="transition-opacity hover:opacity-70"
+            className="-mx-2 -my-3.5 px-2 py-3.5 transition-opacity hover:opacity-70"
             onClick={() => {
               track("social_media", {
                 action: link.trackAction,
@@ -35,7 +35,7 @@ export default function HomeFooter() {
           href={`mailto:${instructorEmailAddress}`}
           data-testid="footer-email-link"
           aria-label="Email Aaron"
-          className="transition-opacity hover:opacity-70"
+          className="-mx-2 -my-3.5 px-2 py-3.5 transition-opacity hover:opacity-70"
         >
           Email
         </a>

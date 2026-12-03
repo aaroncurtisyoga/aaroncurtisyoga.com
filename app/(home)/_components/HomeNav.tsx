@@ -15,17 +15,19 @@ export default function HomeNav() {
     >
       <Link
         href="/"
-        className="font-cormorant text-[clamp(20px,2vw,24px)] font-medium transition-opacity hover:opacity-70"
+        className="-my-2 py-2 font-cormorant text-[clamp(20px,2vw,24px)] font-medium transition-opacity hover:opacity-70"
       >
         Aaron Curtis Yoga
       </Link>
+      {/* Each link pads out to a thumb-sized touch area, and the matching
+          negative margin keeps the visible layout where it was. */}
       <div className="flex items-center gap-[clamp(18px,3vw,32px)]">
         {unauthenticatedLinks.map((link) => (
           <Link
             key={link.testId}
             href={link.href}
             data-testid={link.testId}
-            className="transition-opacity hover:opacity-70"
+            className="-mx-2 -my-3 px-2 py-3 transition-opacity hover:opacity-70"
           >
             {link.name}
           </Link>
